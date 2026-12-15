@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/store/authStore"
 import { usePeriodStore } from "@/store/periodStore"
 import { ThemeToggle } from "@/components/common/ThemeToggle"
+import { NotificationBell } from "@/components/layout/NotificationBell"
 
 type Period = { id: string; name: string }
 
@@ -86,6 +87,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           </select>
         </label>}
 
+        <NotificationBell />
         <ThemeToggle />
 
         {canCreate && (
