@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { NavLink, useNavigate, Link } from "react-router-dom"
 import type { LucideIcon } from "lucide-react"
-import { LayoutDashboard, FolderKanban, UserRound, LogOut, X, Plus, Users, Link2, GitBranch, CalendarRange, GraduationCap, School } from "lucide-react"
+import { LayoutDashboard, FolderKanban, UserRound, LogOut, X, Plus, Users, Link2, GitBranch, CalendarRange, GraduationCap, School, Cpu } from "lucide-react"
 import api from "@/api/axios"
 import { useLogout } from "@/lib/useLogout"
 import { useAuthStore } from "@/store/authStore"
@@ -70,6 +70,7 @@ const Sidebar = ({ open, onClose }: Props) => {
               <NavItem to="/dashboard" icon={LayoutDashboard} label="Inicio" onClick={onClose} />
               <NavItem to="/projects" icon={FolderKanban} label="Proyectos" count={projectCount} onClick={onClose} />
               {isStaff && <NavItem to="/estudiantes" icon={GraduationCap} label="Estudiantes" onClick={onClose} />}
+              <NavItem to="/tecnologias" icon={Cpu} label="Tecnologías" onClick={onClose} />
               <NavItem to="/profile" icon={UserRound} label="Mi perfil" onClick={onClose} />
             </div>
           </div>
