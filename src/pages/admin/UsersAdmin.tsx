@@ -130,7 +130,7 @@ export default function UsersAdmin() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nombre o correo" className="pl-9" aria-label="Buscar" />
         </div>
         <select className={selectCls} value={fRole} onChange={(e) => { setFRole(e.target.value); setPage(1) }} aria-label="Rol">
@@ -154,7 +154,7 @@ export default function UsersAdmin() {
             <tbody className="divide-y divide-slate-200">
               {rows.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-3"><div className="flex items-center gap-3"><InitialsAvatar name={u.name} /><div className="min-w-0 max-w-[10rem] sm:max-w-none"><p className="truncate font-medium text-slate-900">{u.name}{u.id === me && <span className="ml-2 text-xs font-normal text-slate-400">(tú)</span>}{u.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200">Inactivo</span>}</p><p className="truncate text-xs text-slate-500">{u.email}</p><p className="mt-0.5 text-xs text-slate-500 md:hidden">{[ROLE_LABEL[u.role?.name || "TEACHER"], u.career?.name, `${u._count?.createdProjects ?? 0} proyectos`].filter(Boolean).join(" · ")}</p></div></div></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-3"><InitialsAvatar name={u.name} /><div className="min-w-0 max-w-[10rem] sm:max-w-none"><p className="truncate font-medium text-slate-900">{u.name}{u.id === me && <span className="ml-2 text-xs font-normal text-slate-500">(tú)</span>}{u.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200">Inactivo</span>}</p><p className="truncate text-xs text-slate-500">{u.email}</p><p className="mt-0.5 text-xs text-slate-500 md:hidden">{[ROLE_LABEL[u.role?.name || "TEACHER"], u.career?.name, `${u._count?.createdProjects ?? 0} proyectos`].filter(Boolean).join(" · ")}</p></div></div></td>
                   <td className="hidden md:table-cell px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_PILL[u.role?.name || "TEACHER"]}`}>{ROLE_LABEL[u.role?.name || "TEACHER"]}</span></td>
                   <td className="hidden md:table-cell px-4 py-3 text-slate-600">{u.career?.name}</td>
                   <td className="hidden md:table-cell px-4 py-3 text-right text-slate-600">{u._count?.createdProjects ?? 0}</td>

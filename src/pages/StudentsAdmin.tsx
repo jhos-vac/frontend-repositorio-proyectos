@@ -195,7 +195,7 @@ export default function StudentsAdmin() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nombre, cédula o correo" className="pl-9" aria-label="Buscar" />
         </div>
         <select className={selectCls} value={fCareer} onChange={(e) => { setFCareer(e.target.value); setPage(1) }} aria-label="Carrera">

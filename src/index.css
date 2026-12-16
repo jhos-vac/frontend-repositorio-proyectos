@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* El modo oscuro lo decide la clase .dark en <html> (ThemeToggle), no la preferencia del sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
   Identidad visual RepoDigital / Semillero.
   Color corporativo: #041517 (brand-900). Todos los tonos de la marca derivan de ese verde azulado muy oscuro.
@@ -27,7 +30,7 @@
   --slate-200: #d5e1e2;
   --slate-300: #b7c8ca;
   --slate-400: #8ea3a6;
-  --slate-500: #667c80;
+  --slate-500: #566b6f; /* AA: 4.9:1 sobre --muted, 5.6:1 sobre blanco */
   --slate-600: #4c6266;
   --slate-700: #37494d;
   --slate-800: #1f3034;
@@ -49,7 +52,7 @@
   --secondary: var(--brand-50);
   --secondary-foreground: var(--brand-900);
   --muted: #e9f0f0;
-  --muted-foreground: #667c80;
+  --muted-foreground: #566b6f;
   --accent: var(--brand-50);
   --accent-foreground: var(--brand-900);
   --destructive: #dc2626;

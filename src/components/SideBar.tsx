@@ -45,10 +45,10 @@ const Sidebar = ({ open, onClose }: Props) => {
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-30 bg-slate-900/50 md:hidden" onClick={onClose} />}
+      {open && <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={onClose} />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-900 text-brand-100 transition-transform duration-200 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-900 text-brand-100 transition-transform duration-200 lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -58,7 +58,7 @@ const Sidebar = ({ open, onClose }: Props) => {
             <p className="text-base font-semibold text-white">RepoDigital</p>
             <p className="text-[11px] text-brand-200">ITS Sudamericano</p>
           </div>
-          <button onClick={onClose} className="ml-auto rounded p-1 text-brand-200 hover:bg-white/10 md:hidden" aria-label="Cerrar menú">
+          <button onClick={onClose} className="ml-auto rounded p-1 text-brand-200 hover:bg-white/10 lg:hidden" aria-label="Cerrar menú">
             <X className="size-5" />
           </button>
         </div>
