@@ -41,7 +41,9 @@ import {
   User,
   Eye,
   EyeOff,
-  FileSpreadsheet
+  FileSpreadsheet,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Label } from "@/components/ui/label"
@@ -66,7 +68,16 @@ import { SimilarProjectsHint } from "@/components/projects/SimilarProjectsHint"
 import { BulkProjectsDialog } from "@/components/projects/BulkProjectsDialog"
 import { LEVELS, levelLabel } from "@/lib/status"
 import { MODALITY_LABEL, apiError, type Cohort, type Modality, type ProjectStudent } from "@/lib/types"
-import { GitBranch } from "lucide-react"
+import { GitBranch, LayoutGrid, List as ListIcon } from "lucide-react"
+
+/** FE-07: el formulario de proyecto se llena por pasos; cada paso valida sus campos antes de avanzar. */
+const FORM_STEPS = [
+  { title: "Datos del proyecto", fields: ["name", "description", "summary"] },
+  { title: "Ubicación académica", fields: ["cycle", "academic_period", "careerId", "level"] },
+  { title: "Estudiantes", fields: [] },
+  { title: "Objetivos y palabras clave", fields: ["objectives", "deliverables"] },
+] as const
+const STUDENTS_STEP = 2
 
 const skillSchema = z.object({
   name: z.string().min(1, "El nombre es obligatorio"),
@@ -94,6 +105,7 @@ type Project = {
   description: string
   status: string
   objectives: string[]
+  previousObjectives?: string[]
   problems: string
   summary: string
   cycle: string
@@ -145,6 +157,9 @@ const ProyectPage = () => {
   const [projects, setProjects] = useState<Project[]>([])
   const [meta, setMeta] = useState<PageMeta | null>(null)
   const [page, setPage] = useState(1)
+  // FE-10: vista de lista (tabla) o cuadrícula (tarjetas); se recuerda en este navegador
+  const [view, setView] = useState<"lista" | "cuadricula">(() => (localStorage.getItem("projects-view") === "cuadricula" ? "cuadricula" : "lista"))
+  const changeView = (v: "lista" | "cuadricula") => { setView(v); localStorage.setItem("projects-view", v) }
   const [skills, setSkills] = useState<Skill[]>([])
   const [careers, setCareers] = useState<Career[]>([])
   const [user, setUser] = useState<UserType | null>(null)
@@ -184,6 +199,7 @@ const ProyectPage = () => {
   const [branchName, setBranchName] = useState("")
   const [branchPeriod, setBranchPeriod] = useState("")
   const [branchLevel, setBranchLevel] = useState("")
+  const [branchObjectives, setBranchObjectives] = useState("")
   // El docente ve los proyectos de todas las carreras; el primer filtro es su propia carrera
   const myCareerId = (currentUser as any)?.careerId as string | undefined
   const [filterCareer, setFilterCareer] = useState(() => (myRole === 'TEACHER' && myCareerId) || "");
@@ -232,6 +248,11 @@ const ProyectPage = () => {
   const [selectedStudents, setSelectedStudents] = useState<string[]>([])
   const [modality, setModality] = useState<Modality>('individual')
   const [studentsErr, setStudentsErr] = useState<string | null>(null)
+  const [formStep, setFormStep] = useState(0)
+  // Cada vez que se abre el formulario empieza en el primer paso
+  useEffect(() => { if (isCreateOpen || isEditOpen) setFormStep(0) }, [isCreateOpen, isEditOpen])
+  // Si al guardar faltan estudiantes, se vuelve a ese paso para mostrar el error
+  useEffect(() => { if (studentsErr) setFormStep(STUDENTS_STEP) }, [studentsErr])
 
   const [activeTab, setActiveTab] = useState<"mine" | "community">("mine")
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null)
@@ -586,6 +607,7 @@ const ProyectPage = () => {
   const openBranchDialog = (project: Project) => {
     setBranchTarget(project)
     setBranchName(`${project.name} (continuación)`)
+    setBranchObjectives("")
     setBranchPeriod(activePeriod)
     const allowed = formLevels(project.careerId)
     setBranchLevel(String(project.level && allowed.includes(project.level) ? project.level : (allowed[0] ?? "")))
@@ -595,7 +617,10 @@ const ProyectPage = () => {
     if (!branchTarget) return
     setLoading(true)
     try {
-      const res = await api.post(`/api/projects/${branchTarget.id}/branch`, { name: branchName.trim() || undefined, academic_period: branchPeriod || undefined, level: branchLevel ? Number(branchLevel) : undefined })
+      const res = await api.post(`/api/projects/${branchTarget.id}/branch`, {
+        name: branchName.trim() || undefined, academic_period: branchPeriod || undefined, level: branchLevel ? Number(branchLevel) : undefined,
+        objectives: branchObjectives.split("\n").map((l) => l.trim()).filter(Boolean),
+      })
       setBranchTarget(null)
       setReturnTo(null)
       setLoading(false)
@@ -659,6 +684,17 @@ const ProyectPage = () => {
   }
 
   const capitalizeFirst = (str: string) => str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : "";
+  /** Botones de continuar, editar y eliminar de un proyecto (tabla y tarjetas). */
+  const renderActions = (p: (typeof projects)[number], cls: string) => (
+    <div className={cls} onClick={(e) => e.stopPropagation()}>
+                                  {/* COMENTADO: Botón de aprobar proyecto ya no es necesario */}
+                                  {/* {isAdmin && p.status === 'pendiente' && (<Button size="icon" className="h-8 w-8 bg-green-600 hover:bg-green-700 text-white mr-2" onClick={(e) => handleApproveProject(e, p)}><Check className="w-4 h-4" /></Button>)} */}
+                                  {formLevels(p.careerId).length > 0 && (<Button variant="ghost" size="icon" title="Continuar este proyecto" aria-label="Continuar este proyecto" className="h-8 w-8 text-brand-600 hover:text-brand-700 hover:bg-brand-50" onClick={() => openBranchDialog(p)}><GitBranch className="w-4 h-4" /></Button>)}
+                                  {canModify(p) && (<Button variant="ghost" size="icon" title="Editar" aria-label="Editar" className="h-8 w-8 text-brand-600 hover:text-brand-700 hover:bg-brand-50" onClick={() => loadProjectData(p)}><Pencil className="w-4 h-4" /></Button>)}
+                                  {canModify(p) && (<Dialog><DialogTrigger asChild><Button variant="ghost" size="icon" title="Eliminar" aria-label="Eliminar" className="h-8 w-8 text-red-600 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></Button></DialogTrigger><DialogContent className="bg-slate-50 border-slate-200 text-slate-900"><DialogHeader><DialogTitle>¿Eliminar Proyecto?</DialogTitle></DialogHeader><DialogDescription className="text-slate-500">Esta acción no se puede deshacer.</DialogDescription><DialogFooter><Button className="bg-red-600 hover:bg-red-700" onClick={(e) => handleDeleteProyect(e, p.id)}>Confirmar</Button></DialogFooter></DialogContent></Dialog>)}
+    </div>
+  )
+
   const filteredSkills = skills.filter(s => s.name.toLowerCase().includes(manageSkillSearch.toLowerCase()));
   const mySkillsList = filteredSkills.filter(s => s.createdById === userId);
   const otherSkillsList = filteredSkills.filter(s => s.createdById !== userId);
@@ -673,7 +709,7 @@ const ProyectPage = () => {
                 <div className="p-0.5 rounded-md bg-slate-50 text-brand-600/70 shrink-0">
                   <Code2 className="w-3 h-3" />
                 </div>
-                <span className="text-xs font-bold text-slate-400 whitespace-normal leading-tight text-left w-full" title={skill.name}>
+                <span className="text-xs font-bold text-slate-500 whitespace-normal leading-tight text-left w-full" title={skill.name}>
                   {skill.name}
                 </span>
             </div>
@@ -704,7 +740,7 @@ const ProyectPage = () => {
         <div className="relative" style={{ minHeight: isVisible ? '3rem' : 'auto', maxHeight: isVisible ? '5.5rem' : 'auto' }}>
            {isVisible ? (
              <div className="h-full overflow-y-auto px-2 custom-scrollbar">
-               <p className="text-xs text-slate-400 leading-snug">
+               <p className="text-xs text-slate-500 leading-snug">
                  {skill.description}
                </p>
              </div>
@@ -743,22 +779,74 @@ const ProyectPage = () => {
   const formLevels = (careerId: string): number[] =>
     myRole === 'ADMIN' ? [...LEVELS] : cohorts.filter((x) => x.careerId === careerId).map((x) => x.level).sort()
 
+  /** Indicador de pasos; se puede saltar a cualquiera (al guardar se valida todo). */
+  const renderStepper = () => (
+    <ol className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-4" aria-label="Pasos del formulario">
+      {FORM_STEPS.map((st, i) => (
+        <li key={st.title}>
+          <button type="button" onClick={() => setFormStep(i)} aria-current={i === formStep ? "step" : undefined}
+            className={`flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-xs transition-colors ${i === formStep ? "border-brand-600 bg-brand-50 font-semibold text-brand-800" : i < formStep ? "border-slate-200 bg-white text-slate-700 hover:border-brand-600" : "border-slate-200 bg-white text-slate-500 hover:border-brand-600"}`}>
+            <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] ${i < formStep ? "bg-brand-600 text-white" : i === formStep ? "bg-brand-700 text-white" : "bg-slate-200 text-slate-600"}`}>
+              {i < formStep ? <Check className="size-3" /> : i + 1}
+            </span>
+            <span className="leading-tight">{st.title}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+
+  type StepForm = { trigger: (fields: (typeof FORM_STEPS)[number]["fields"][number][]) => Promise<boolean> }
+  const nextStep = async (form: StepForm) => {
+    const ok = await form.trigger([...FORM_STEPS[formStep].fields])
+    if (!ok) return
+    if (formStep === STUDENTS_STEP) {
+      const sErr = studentsError(modality, selectedStudents)
+      setStudentsErr(sErr)
+      if (sErr) return
+    }
+    setFormStep((s) => Math.min(s + 1, FORM_STEPS.length - 1))
+  }
+
+  /** Al guardar con errores de validación, se abre el primer paso que tenga alguno. */
+  const onInvalid = (errors: Record<string, unknown>) => {
+    const i = FORM_STEPS.findIndex((st) => st.fields.some((f) => f in errors))
+    if (i >= 0) setFormStep(i)
+  }
+
+  /** Pie del formulario: Anterior / Siguiente y, en el último paso, guardar. */
+  const renderStepFooter = (form: StepForm, submitLabel: string, onCancel: () => void) => (
+    <DialogFooter className="gap-2 sm:justify-between">
+      <Button type="button" variant="ghost" className="hover:bg-slate-100" onClick={onCancel}>Cancelar</Button>
+      <div className="flex gap-2">
+        {formStep > 0 && <Button type="button" variant="outline" className="gap-1" onClick={() => setFormStep((s) => s - 1)}><ChevronLeft className="size-4" /> Anterior</Button>}
+        {formStep < FORM_STEPS.length - 1
+          ? <Button type="button" className="gap-1 bg-brand-700 hover:bg-brand-800" onClick={() => nextStep(form)}>Siguiente <ChevronRight className="size-4" /></Button>
+          : <Button type="submit" className="bg-brand-700 hover:bg-brand-800" disabled={loading}>{loading ? "Guardando..." : submitLabel}</Button>}
+      </div>
+    </DialogFooter>
+  )
+
   const renderFormFields = (form: any) => (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+      <p className="md:col-span-2 text-xs font-medium uppercase tracking-wider text-slate-500">Paso {formStep + 1} de {FORM_STEPS.length}: {FORM_STEPS[formStep].title}</p>
+      {formStep === 0 && (<>
       <FormField control={form.control} name="name" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Nombre del Proyecto</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Nombre del Proyecto</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="description" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Problemática</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Problemática</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="summary" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Resumen</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Resumen</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
 
+      </>)}
+      {formStep === 1 && (<>
       <FormField control={form.control} name="cycle" render={({ field }) => (
         <FormItem>
           <div className="flex items-center justify-between h-8 mb-1">
-             <FormLabel className="text-slate-400">Ciclo (opcional)</FormLabel>
+             <FormLabel className="text-slate-500">Ciclo (opcional)</FormLabel>
           </div>
           <FormControl>
             <select className="w-full h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field}>
@@ -776,7 +864,7 @@ const ProyectPage = () => {
       <FormField control={form.control} name="academic_period" render={({ field }) => (
         <FormItem>
           <div className="flex items-center justify-between h-8 mb-1">
-            <FormLabel className="text-slate-400">Período</FormLabel>
+            <FormLabel className="text-slate-500">Período</FormLabel>
           </div>
           {myRole === 'ADMIN' ? (
             <FormControl>
@@ -794,16 +882,20 @@ const ProyectPage = () => {
       )} />
 
       <FormField control={form.control} name="careerId" render={({ field }) => (
-        <FormItem><FormLabel className="text-slate-400">Carrera</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); form.setValue("level", ""); setSelectedStudents([]) }}><option value="">Seleccionar carrera...</option>{formCareers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem><FormLabel className="text-slate-500">Carrera</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); form.setValue("level", ""); setSelectedStudents([]) }}><option value="">Seleccionar carrera...</option>{formCareers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="level" render={({ field }) => (
-        <FormItem><FormLabel className="text-slate-400">Nivel</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); setSelectedStudents([]) }}><option value="">Seleccionar nivel...</option>{formLevels(form.watch("careerId")).map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem><FormLabel className="text-slate-500">Nivel</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); setSelectedStudents([]) }}><option value="">Seleccionar nivel...</option>{formLevels(form.watch("careerId")).map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       {myRole === 'TEACHER' && cohorts.length === 0 && <p className="md:col-span-2 text-xs text-amber-600">Aún no tienes carreras ni niveles asignados: pide al administrador que te asigne para registrar proyectos.</p>}
+      </>)}
+      {formStep === 2 && (<>
       <StudentPicker careerId={form.watch("careerId")} level={Number(form.watch("level")) || null} modality={modality} onModality={(m) => { setModality(m); setStudentsErr(null) }}
         value={selectedStudents} onChange={(ids) => { setSelectedStudents(ids); setStudentsErr(null) }} error={studentsErr} />
+      </>)}
+      {formStep === 3 && (<>
       <div className="md:col-span-2 bg-white p-4 rounded-lg border border-slate-200">
-        <Label className="text-brand-700 font-bold mb-3 block items-center gap-2"><Code2 className="w-4 h-4" /> Habilidades Requeridas</Label>
+        <Label className="text-brand-700 font-bold mb-3 block items-center gap-2"><Code2 className="w-4 h-4" /> Habilidades o palabras clave</Label>
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} type="text" placeholder="Buscar habilidad..." className="pl-9 bg-slate-50 border-slate-300 text-slate-900 text-sm h-9" />
@@ -822,11 +914,12 @@ const ProyectPage = () => {
         <p className="text-xs text-slate-500 mt-2 text-right">{selectedSkills.length} seleccionadas</p>
       </div>
       <FormField control={form.control} name="objectives" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Objetivos</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Objetivo 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Objetivos</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Objetivo 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="deliverables" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Entregables (Texto)</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Entregable 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Entregables (Texto)</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Entregable 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
+      </>)}
       {/* CAMPO DE ESTADO ELIMINADO TANTO PARA EDITAR COMO PARA CREAR */}
     </div>
   )
@@ -872,15 +965,12 @@ const ProyectPage = () => {
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto bg-slate-50 border-slate-200 text-slate-900">
-                    <DialogHeader><DialogTitle className="text-xl font-bold text-brand-700">Crear nuevo proyecto</DialogTitle></DialogHeader>
+                    <DialogHeader><DialogTitle className="text-xl font-bold text-brand-700">Crear nuevo proyecto</DialogTitle>{renderStepper()}</DialogHeader>
                     <Form {...createProjectForm}>
-                      <form onSubmit={createProjectForm.handleSubmit(handleCreateProyect)}>
+                      <form onSubmit={createProjectForm.handleSubmit(handleCreateProyect, onInvalid)}>
                         {renderFormFields(createProjectForm)}
-                        <SimilarProjectsHint name={createProjectForm.watch("name")} description={createProjectForm.watch("description")} />
-                        <DialogFooter>
-                          <Button type="button" variant="ghost" className="hover:bg-slate-100" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
-                          <Button type="submit" className="bg-brand-700 hover:bg-brand-800" disabled={loading}>{loading ? "Creando..." : "Guardar Proyecto"}</Button>
-                        </DialogFooter>
+                        {formStep === 0 && <SimilarProjectsHint name={createProjectForm.watch("name")} description={createProjectForm.watch("description")} />}
+                        {renderStepFooter(createProjectForm, "Guardar proyecto", () => setIsCreateOpen(false))}
                       </form>
                     </Form>
                   </DialogContent>
@@ -890,7 +980,7 @@ const ProyectPage = () => {
 
             <div className="flex flex-col sm:flex-row gap-6 p-1">
               <div className="space-y-1">
-                <h5 className="text-xs font-semibold text-brand-700/80 uppercase tracking-wide">Estado</h5>
+                <h5 className="text-xs font-semibold text-brand-700/80 dark:text-brand-300 uppercase tracking-wide">Estado</h5>
                 <div className="flex flex-wrap gap-2">
                   {statusOptions.map((status) => (
                     <Badge key={status} onClick={() => setFilterStatus(status)} variant={filterStatus === status ? "default" : "outline"} className={`cursor-pointer px-3 py-1 transition-all ${filterStatus === status ? "bg-brand-700 hover:bg-brand-800 text-white border-brand-600" : "text-slate-500 border-slate-300 hover:border-brand-600 hover:text-brand-700"}`}>{capitalizeFirst(status)}</Badge>
@@ -899,7 +989,7 @@ const ProyectPage = () => {
               </div>
 
               <div className="space-y-1">
-                <h5 className="text-xs font-semibold text-brand-700/80 uppercase tracking-wide">Carrera</h5>
+                <h5 className="text-xs font-semibold text-brand-700/80 dark:text-brand-300 uppercase tracking-wide">Carrera</h5>
                 <select
                   value={filterCareer}
                   onChange={(e) => setFilterCareer(e.target.value)}
@@ -913,7 +1003,7 @@ const ProyectPage = () => {
 
               {(
                 <div className="space-y-1">
-                  <h5 className="text-xs font-semibold text-brand-700/80 uppercase tracking-wide">Origen</h5>
+                  <h5 className="text-xs font-semibold text-brand-700/80 dark:text-brand-300 uppercase tracking-wide">Origen</h5>
                   <div className="flex flex-wrap gap-2">
                     {statusUserProjects.map((option) => (
                       <Badge key={option} onClick={() => setFilterStatusUserProjects(option)} variant={filterStatusUserProjects === option ? "default" : "outline"} className={`cursor-pointer px-3 py-1 transition-all ${filterStatusUserProjects === option ? "bg-brand-700 hover:bg-brand-800 text-white border-brand-700" : "text-slate-500 border-slate-300 hover:border-brand-600 hover:text-brand-700"}`}>{capitalizeFirst(option)}</Badge>
@@ -930,13 +1020,18 @@ const ProyectPage = () => {
         ) : (
           <div className="space-y-10">
             <div className="bg-slate-50 rounded-xl border border-slate-200 shadow-xl overflow-hidden">
-              <div className="p-4 border-b border-slate-200 bg-white flex justify-between items-center">
+              <div className="p-4 border-b border-slate-200 bg-white flex flex-wrap gap-3 justify-between items-center">
                 <h2 className="text-lg font-bold text-slate-900">Directorio Completo de Proyectos</h2>
 
+                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex rounded-md border border-slate-200 bg-white p-0.5" role="group" aria-label="Vista">
+                  <Button type="button" variant="ghost" size="icon" title="Vista de lista" aria-label="Vista de lista" aria-pressed={view === "lista"} className={`h-8 w-8 ${view === "lista" ? "bg-slate-100 text-brand-700" : "text-slate-500"}`} onClick={() => changeView("lista")}><ListIcon className="w-4 h-4" /></Button>
+                  <Button type="button" variant="ghost" size="icon" title="Vista de cuadrícula" aria-label="Vista de cuadrícula" aria-pressed={view === "cuadricula"} className={`h-8 w-8 ${view === "cuadricula" ? "bg-slate-100 text-brand-700" : "text-slate-500"}`} onClick={() => changeView("cuadricula")}><LayoutGrid className="w-4 h-4" /></Button>
+                </div>
                 {(
                   <Dialog open={isSkillsManagerOpen} onOpenChange={setIsSkillsManagerOpen}>
                     <DialogTrigger asChild>
-                      <Button size="sm" className="bg-white text-brand-700 border border-brand-200 hover:bg-brand-50 font-semibold gap-2"><Zap className="w-4 h-4" /> Gestionar Habilidades</Button>
+                      <Button size="sm" className="bg-white text-brand-700 border border-brand-200 hover:bg-brand-50 font-semibold gap-2"><Zap className="w-4 h-4" /> Habilidades o palabras clave</Button>
                     </DialogTrigger>
                     <DialogContent className="w-[95vw] max-w-sm bg-white border-slate-200 text-slate-900 flex flex-col max-h-[80vh]">
                       <DialogHeader className="flex flex-col gap-2 pr-3.5">
@@ -963,14 +1058,48 @@ const ProyectPage = () => {
                     </DialogContent>
                   </Dialog>
                 )}
+                </div>
               </div>
+              {view === "cuadricula" ? (
+                projects.length === 0 ? (<p className="h-32 flex items-center justify-center text-slate-500">No se encontraron proyectos.</p>) : (
+                <ul className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {projects.map((p) => {
+                    const careerName = careers.find((c) => c.id === p.careerId)?.name;
+                    const mySkills = getProjectSkillsDisplay(p);
+                    return (
+                      <li key={p.id} className="group flex cursor-pointer flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-brand-600" onClick={() => navigate(`/projects/${p.id}`)}>
+                        <div className="flex items-start gap-3">
+                          <InitialsAvatar name={p.user?.name} className="mt-0.5" />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold leading-tight text-slate-900 break-words group-hover:text-brand-700" title={p.name}>{p.name}</p>
+                            <p className="mt-0.5 text-xs text-slate-500">{p.user?.name || "Sin responsable"} · {careerName || "Sin carrera"}</p>
+                          </div>
+                        </div>
+                        {p.parent && (<p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-700"><GitBranch className="w-3 h-3" /> Continuación de {p.parent.name}</p>)}
+                        <p className="mt-2 text-sm text-slate-500 line-clamp-3">{p.description}</p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          <StatusBadge status={p.status} startDate={p.startDate} endDate={p.endDate} />
+                          {p.level ? <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{levelLabel(p.level)}</span> : null}
+                          {mySkills.slice(0, 3).map(sk => (<Badge key={sk.id} variant="secondary" className="bg-brand-50 text-brand-800 border border-brand-100 text-[11px] px-2 py-0.5 font-medium">{sk.name}</Badge>))}
+                          {mySkills.length > 3 && <span className="text-[11px] text-slate-500 self-center">+{mySkills.length - 3}</span>}
+                        </div>
+                        <div className="mt-auto flex items-end justify-between gap-2 border-t border-slate-100 pt-3 mt-4">
+                          <p className="text-[11px] text-slate-500">{[p.academic_period, p.cycle].filter(Boolean).join(" · ") || "—"}</p>
+                          {renderActions(p, "flex gap-1")}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+                )
+              ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader className="bg-white">
                     <TableRow className="border-slate-200 hover:bg-white">
-                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold min-w-[320px]">Proyecto</TableHead>
-                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Tecnologías</TableHead>
-                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold min-w-[140px]">Estado y período</TableHead>
+                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold md:min-w-[320px]">Proyecto</TableHead>
+                      <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Palabras clave</TableHead>
+                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold min-w-[140px] hidden md:table-cell">Estado y período</TableHead>
                       <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold text-right">Acciones</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -987,28 +1116,35 @@ const ProyectPage = () => {
                         // ORIGINAL: className={`... ${p.status === 'pendiente' ? 'bg-red-50 hover:bg-red-50' : 'hover:bg-slate-100' }`}
                         return (
                           <TableRow key={p.id} className="border-slate-200 transition-colors group align-top cursor-pointer hover:bg-slate-100" onClick={() => navigate(`/projects/${p.id}`)}>
-                            <TableCell className="py-4 align-top">
-                              <div className="flex items-start gap-3 min-w-[280px]">
+                            <TableCell className="py-4 align-top whitespace-normal">
+                              <div className="flex items-start gap-3 md:min-w-[280px]">
                                 <InitialsAvatar name={p.user?.name} className="mt-0.5" />
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-slate-900 leading-tight group-hover:text-brand-700" title={p.name}>{p.name}</p>
+                                  <p className="font-semibold text-slate-900 leading-tight break-words group-hover:text-brand-700" title={p.name}>{p.name}</p>
                                   <p className="mt-0.5 text-xs text-slate-500">{p.user?.name || "Sin responsable"} · {careerName || "Sin carrera"}</p>
                                   {p.parent && (<p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-700"><GitBranch className="w-3 h-3" /> Continuación de {p.parent.name}</p>)}
                                   <p className="mt-1.5 text-sm text-slate-500 line-clamp-2 max-w-md">{p.description}</p>
-                                  <p className="mt-1.5 text-[11px] text-slate-400">{[p.academic_period, p.cycle].filter(Boolean).join(" · ")}</p>
+                                  <p className="mt-1.5 text-[11px] text-slate-500">{[p.academic_period, p.cycle].filter(Boolean).join(" · ")}</p>
                                   {(p.students?.length ?? 0) > 0 && (<p className="mt-1 text-[11px] text-slate-500">{MODALITY_LABEL[p.modality || 'grupal']}: {p.students!.map((m) => m.student.name).join(", ")}</p>)}
+                                  {/* FE-13: en móvil, estado, nivel y palabras clave van aquí (sus columnas se ocultan) */}
+                                  <div className="mt-2 flex flex-wrap gap-1.5 md:hidden">
+                                    <StatusBadge status={p.status} startDate={p.startDate} endDate={p.endDate} />
+                                    {p.level ? <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{levelLabel(p.level)}</span> : null}
+                                    {mySkills.slice(0, 3).map(sk => (<Badge key={sk.id} variant="secondary" className="bg-brand-50 text-brand-800 border border-brand-100 text-[11px] px-2 py-0.5 font-medium">{sk.name}</Badge>))}
+                                    {mySkills.length > 3 && <span className="text-[11px] text-slate-500 self-center">+{mySkills.length - 3}</span>}
+                                  </div>
                                 </div>
                               </div>
                             </TableCell>
-                            <TableCell className="py-4 align-top">
+                            <TableCell className="hidden md:table-cell py-4 align-top">
                               {mySkills.length > 0 ? (
                                 <div className="flex flex-wrap gap-1.5 max-w-[260px]">
                                   {mySkills.slice(0, 4).map(sk => (<Badge key={sk.id} variant="secondary" className="bg-brand-50 text-brand-800 border border-brand-100 text-[11px] px-2 py-0.5 font-medium">{sk.name}</Badge>))}
                                   {mySkills.length > 4 && <span className="text-[11px] text-slate-500 self-center">+{mySkills.length - 4}</span>}
                                 </div>
-                              ) : (<span className="text-xs text-slate-400">Sin tecnologías</span>)}
+                              ) : (<span className="text-xs text-slate-500">Sin tecnologías</span>)}
                             </TableCell>
-                            <TableCell className="py-4 align-top">
+                            <TableCell className="hidden md:table-cell py-4 align-top">
                               <div className="space-y-3">
                                 {/* COMENTADO: Ya no se renderiza el badge de pendiente */}
                                 {/* {displayStatus === 'pendiente' ? (
@@ -1021,13 +1157,7 @@ const ProyectPage = () => {
                             </TableCell>
                             {(
                               <TableCell className="py-4 align-top text-right">
-                                <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                                  {/* COMENTADO: Botón de aprobar proyecto ya no es necesario */}
-                                  {/* {isAdmin && p.status === 'pendiente' && (<Button size="icon" className="h-8 w-8 bg-green-600 hover:bg-green-700 text-white mr-2" onClick={(e) => handleApproveProject(e, p)}><Check className="w-4 h-4" /></Button>)} */}
-                                  {formLevels(p.careerId).length > 0 && (<Button variant="ghost" size="icon" title="Continuar este proyecto" aria-label="Continuar este proyecto" className="h-8 w-8 text-brand-600 hover:text-brand-700 hover:bg-brand-50" onClick={() => openBranchDialog(p)}><GitBranch className="w-4 h-4" /></Button>)}
-                                  {canModify(p) && (<Button variant="ghost" size="icon" title="Editar" aria-label="Editar" className="h-8 w-8 text-brand-600 hover:text-brand-700 hover:bg-brand-50" onClick={() => loadProjectData(p)}><Pencil className="w-4 h-4" /></Button>)}
-                                  {canModify(p) && (<Dialog><DialogTrigger asChild><Button variant="ghost" size="icon" title="Eliminar" aria-label="Eliminar" className="h-8 w-8 text-red-600 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></Button></DialogTrigger><DialogContent className="bg-slate-50 border-slate-200 text-slate-900"><DialogHeader><DialogTitle>¿Eliminar Proyecto?</DialogTitle></DialogHeader><DialogDescription className="text-slate-500">Esta acción no se puede deshacer.</DialogDescription><DialogFooter><Button className="bg-red-600 hover:bg-red-700" onClick={(e) => handleDeleteProyect(e, p.id)}>Confirmar</Button></DialogFooter></DialogContent></Dialog>)}
-                                </div>
+                                {renderActions(p, "flex flex-col items-end gap-1 md:flex-row md:justify-end")}
                               </TableCell>
                             )}
                           </TableRow>
@@ -1037,6 +1167,7 @@ const ProyectPage = () => {
                   </TableBody>
                 </Table>
               </div>
+              )}
               {meta && meta.total > 0 && (
                 <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 text-sm text-slate-500">
                   <span>{meta.total} proyectos · página {page} de {Math.max(meta.totalPages, 1)}</span>
@@ -1057,14 +1188,11 @@ const ProyectPage = () => {
 
       <Dialog open={isEditOpen} onOpenChange={(o) => { setIsEditOpen(o); if (!o) backToDetail() }}>
         <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto bg-slate-50 border-slate-200 text-slate-900 z-[90]">
-          <DialogHeader><DialogTitle className="text-xl font-bold text-brand-700">Editar Proyecto</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-xl font-bold text-brand-700">Editar Proyecto</DialogTitle>{renderStepper()}</DialogHeader>
           <Form {...editProjectForm}>
-            <form onSubmit={editProjectForm.handleSubmit(handleEditProyect)}>
+            <form onSubmit={editProjectForm.handleSubmit(handleEditProyect, onInvalid)}>
                 {renderFormFields(editProjectForm)}
-                <DialogFooter>
-                    <Button type="button" variant="ghost" className="hover:bg-slate-100" onClick={() => { setIsEditOpen(false); backToDetail() }}>Cancelar</Button>
-                    <Button type="submit" disabled={loading}>Guardar Cambios</Button>
-                </DialogFooter>
+                {renderStepFooter(editProjectForm, "Guardar cambios", () => { setIsEditOpen(false); backToDetail() })}
             </form>
           </Form>
         </DialogContent>
@@ -1076,11 +1204,11 @@ const ProyectPage = () => {
         <DialogContent className="bg-slate-50 border-slate-200 text-slate-900 z-[80] max-w-sm"><DialogHeader><DialogTitle className="flex items-center gap-2 text-red-600"><AlertTriangle className="w-5 h-5" /> Eliminar</DialogTitle><DialogDescription className="text-slate-500 mt-2">¿Eliminar <span className="text-slate-900 font-bold">"{skillToDelete?.name}"</span>?</DialogDescription></DialogHeader><DialogFooter className="mt-4 gap-2 sm:gap-0"><Button variant="ghost" onClick={() => setSkillToDelete(null)}>Cancelar</Button><Button className="bg-red-600 hover:bg-red-700" onClick={handleDeleteSkill}>Eliminar</Button></DialogFooter></DialogContent>
       </Dialog>
       <Dialog open={!!branchTarget} onOpenChange={(open) => { if (!open) { setBranchTarget(null); backToDetail() } }}>
-        <DialogContent className="bg-slate-50 border-slate-200 text-slate-900 z-[100] max-w-md">
+        <DialogContent className="bg-slate-50 border-slate-200 text-slate-900 z-[100] max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-brand-700"><GitBranch className="w-5 h-5" /> Continuar proyecto</DialogTitle>
             <DialogDescription className="text-slate-500">
-              Se creará un proyecto nuevo enlazado a <span className="font-semibold text-slate-900">{branchTarget?.name}</span>, con su problemática, objetivos y tecnologías como punto de partida. El original no se modifica. Después de crearla, edítala para asignar sus estudiantes.
+              Se creará un proyecto nuevo enlazado a <span className="font-semibold text-slate-900">{branchTarget?.name}</span>, con su problemática y palabras clave como punto de partida. Los objetivos anteriores se conservan y agregas los nuevos de esta etapa. El original no se modifica. Después de crearla, edítala para asignar sus estudiantes.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 py-2">
@@ -1098,10 +1226,22 @@ const ProyectPage = () => {
             <select id="branch-level" value={branchLevel} onChange={(e) => setBranchLevel(e.target.value)} className="w-full h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3">
               {(branchTarget ? formLevels(branchTarget.careerId) : []).map((l) => (<option key={l} value={l}>{levelLabel(l)}</option>))}
             </select>
+            {(() => {
+              const prev = [...(branchTarget?.previousObjectives ?? []), ...(branchTarget?.objectives ?? [])]
+              return prev.length > 0 && (
+                <div className="mt-3 rounded-md border border-slate-200 bg-white p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Objetivos anteriores (se conservan)</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-600">{prev.map((o, i) => <li key={i} className="break-words">{o}</li>)}</ul>
+                </div>
+              )
+            })()}
+            <Label htmlFor="branch-objectives" className="mt-3 block">Objetivos nuevos de esta etapa</Label>
+            <Textarea id="branch-objectives" value={branchObjectives} onChange={(e) => setBranchObjectives(e.target.value)} rows={4}
+              placeholder={"Un objetivo por línea.\nEj.: Integrar pagos en línea"} className="bg-white border-slate-300" />
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => { setBranchTarget(null); backToDetail() }}>Cancelar</Button>
-            <Button onClick={handleBranch} disabled={loading || !branchName.trim()} className="gap-2"><GitBranch className="w-4 h-4" /> Crear continuación</Button>
+            <Button onClick={handleBranch} disabled={loading || !branchName.trim() || !branchObjectives.trim()} className="gap-2"><GitBranch className="w-4 h-4" /> Crear continuación</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
