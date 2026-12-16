@@ -197,8 +197,8 @@ const UserProfile = () => {
         oldPassword,
         newPassword
       })
-      // El servidor revoca las sesiones anteriores y devuelve tokens nuevos
-      if (pwRes.data?.accessToken) saveTokens(pwRes.data.accessToken, pwRes.data.refreshToken)
+      // El servidor revoca las sesiones anteriores y devuelve un access nuevo (el refresh va en la cookie)
+      if (pwRes.data?.accessToken) saveTokens(pwRes.data.accessToken)
       
       setIsPasswordDialogOpen(false)
       setOldPassword("")
