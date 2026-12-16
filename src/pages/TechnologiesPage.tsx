@@ -114,7 +114,7 @@ export default function TechnologiesPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar tecnología…" aria-label="Buscar tecnología" className="pl-9" />
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -141,7 +141,7 @@ export default function TechnologiesPage() {
                     aria-expanded={expanded}
                     className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left hover:text-brand-700"
                   >
-                    {expanded ? <ChevronDown className="mt-0.5 size-4 shrink-0 text-slate-400" /> : <ChevronRight className="mt-0.5 size-4 shrink-0 text-slate-400" />}
+                    {expanded ? <ChevronDown className="mt-0.5 size-4 shrink-0 text-slate-500" /> : <ChevronRight className="mt-0.5 size-4 shrink-0 text-slate-500" />}
                     <span className="min-w-0">
                       <span className="block break-words font-medium text-slate-900">{t.name}</span>
                       {t.description && <span className="block break-words text-xs text-slate-500">{t.description}</span>}

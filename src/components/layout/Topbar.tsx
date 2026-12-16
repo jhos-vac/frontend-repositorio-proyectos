@@ -29,7 +29,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
     <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur md:px-8">
       <button
         onClick={onOpenMenu}
-        className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+        className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
         aria-label="Abrir menú"
       >
         <Menu className="size-5" />
@@ -37,14 +37,14 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
 
       <GlobalSearch />
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {<label className="relative hidden sm:block">
           <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
             aria-label="Período académico"
-            className="h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-8 pr-8 text-sm text-slate-700 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+            className="h-10 max-w-44 truncate appearance-none xl:max-w-none rounded-lg border border-slate-200 bg-white pl-8 pr-8 text-sm text-slate-700 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
           >
             <option value="">Todos los períodos</option>
             {periods.map((p) => (
@@ -60,9 +60,10 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <Button
             onClick={() => navigate("/projects?nuevo=1", { state: { at: location.key } })}
             className="h-10 gap-1.5"
+            aria-label="Registrar proyecto"
           >
             <Plus className="size-4" />
-            <span className="hidden sm:inline">Registrar proyecto</span>
+            <span className="hidden lg:inline">Registrar proyecto</span>
           </Button>
         )}
       </div>

@@ -145,7 +145,7 @@ export function GlobalSearch() {
 
   return (
     <form ref={boxRef} onSubmit={submit} className="relative min-w-0 flex-1 max-w-xl" role="search">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
       <input
         ref={inputRef}
         value={query}
@@ -161,7 +161,7 @@ export function GlobalSearch() {
         aria-activedescendant={showPanel && active >= 0 ? optionId(active) : undefined}
         className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-14 text-sm outline-none transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/20"
       />
-      <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 sm:block">
+      <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 lg:block">
         Ctrl K
       </kbd>
 
@@ -201,7 +201,7 @@ export function GlobalSearch() {
                       i === active ? "bg-slate-100" : "hover:bg-slate-50"
                     )}
                   >
-                    <Icon className="size-4 shrink-0 text-slate-400" />
+                    <Icon className="size-4 shrink-0 text-slate-500" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-slate-900">{it.title}</span>
                       {it.detail && <span className="block truncate text-xs text-slate-500">{it.detail}</span>}
@@ -220,7 +220,7 @@ export function GlobalSearch() {
           >
             <Search className="size-4 shrink-0" />
             <span className="truncate">Ver todos los proyectos con «{term}»</span>
-            {loading && results && <Loader2 className="ml-auto size-4 shrink-0 animate-spin text-slate-400" />}
+            {loading && results && <Loader2 className="ml-auto size-4 shrink-0 animate-spin text-slate-500" />}
           </button>
         </div>
       )}
