@@ -7,6 +7,7 @@ import { useAuthStore } from "@/store/authStore"
 import { usePeriodStore } from "@/store/periodStore"
 import { ThemeToggle } from "@/components/common/ThemeToggle"
 import { GlobalSearch } from "@/components/layout/GlobalSearch"
+import { NotificationBell } from "@/components/layout/NotificationBell"
 
 type Period = { id: string; name: string }
 
@@ -52,6 +53,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           </select>
         </label>}
 
+        <NotificationBell />
         <ThemeToggle />
 
         {canCreate && (
