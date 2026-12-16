@@ -14,6 +14,7 @@ import AssignmentsAdmin from './pages/admin/AssignmentsAdmin'
 import PeriodsAdmin from './pages/admin/PeriodsAdmin'
 import ProjectsAdmin from './pages/admin/ProjectsAdmin'
 import StudentsAdmin from './pages/StudentsAdmin'
+import TechnologiesPage from './pages/TechnologiesPage'
 import { RoleRoute } from './components/layout/RoleRoute'
 import { GuestRoute } from './components/layout/GuestRoute'
 import { AppLayout } from './components/layout/AppLayout'
@@ -38,6 +39,8 @@ function App() {
           <Route path="/projects" element={<ProyectPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
           <Route path="/profile" element={<UserProfile />} />
+          {/* FE-09 (RF-31): catálogo de tecnologías y proyectos que las usan */}
+          <Route path="/tecnologias" element={<TechnologiesPage />} />
           {/* BE-08: los estudiantes no tienen cuenta; los administra el docente */}
           <Route element={<RoleRoute allow={['TEACHER', 'ADMIN']} />}>
             <Route path="/estudiantes" element={<StudentsAdmin />} />
