@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import { FileSpreadsheet, KeyRound, Loader2, Pencil, Plus, Search, Trash2, Users } from "lucide-react"
 import api from "@/api/axios"
 import { Button } from "@/components/ui/button"
@@ -31,7 +32,9 @@ export default function UsersAdmin() {
   const [roles, setRoles] = useState<Role[]>([])
   const [page, setPage] = useState(1)
   const [fRole, setFRole] = useState(""); const [fCareer, setFCareer] = useState("")
-  const [search, setSearch] = useState(""); const [q, setQ] = useState("")
+  const [params] = useSearchParams()
+  const urlQ = params.get("q") || ""
+  const [search, setSearch] = useState(urlQ); const [q, setQ] = useState(urlQ)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -49,6 +52,8 @@ export default function UsersAdmin() {
     api.get("/api/roles?limit=1000").then((r) => setRoles(Array.isArray(r.data) ? r.data : r.data.data || [])).catch(() => {})
   }, [])
   useEffect(() => { const t = setTimeout(() => { setQ(search); setPage(1) }, 350); return () => clearTimeout(t) }, [search])
+  // FE-04: el buscador global abre esta pantalla con ?q=correo
+  useEffect(() => { setSearch(urlQ) }, [urlQ])
 
   const load = useCallback(async () => {
     setLoading(true)
