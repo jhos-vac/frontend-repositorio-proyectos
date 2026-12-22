@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import { FileSpreadsheet, KeyRound, Loader2, Pencil, Plus, Search, Trash2, Users } from "lucide-react"
 import api from "@/api/axios"
 import { Button } from "@/components/ui/button"
@@ -31,7 +32,9 @@ export default function UsersAdmin() {
   const [roles, setRoles] = useState<Role[]>([])
   const [page, setPage] = useState(1)
   const [fRole, setFRole] = useState(""); const [fCareer, setFCareer] = useState("")
-  const [search, setSearch] = useState(""); const [q, setQ] = useState("")
+  const [params] = useSearchParams()
+  const urlQ = params.get("q") || ""
+  const [search, setSearch] = useState(urlQ); const [q, setQ] = useState(urlQ)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -49,6 +52,8 @@ export default function UsersAdmin() {
     api.get("/api/roles?limit=1000").then((r) => setRoles(Array.isArray(r.data) ? r.data : r.data.data || [])).catch(() => {})
   }, [])
   useEffect(() => { const t = setTimeout(() => { setQ(search); setPage(1) }, 350); return () => clearTimeout(t) }, [search])
+  // FE-04: el buscador global abre esta pantalla con ?q=correo
+  useEffect(() => { setSearch(urlQ) }, [urlQ])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -125,7 +130,7 @@ export default function UsersAdmin() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nombre o correo" className="pl-9" aria-label="Buscar" />
         </div>
         <select className={selectCls} value={fRole} onChange={(e) => { setFRole(e.target.value); setPage(1) }} aria-label="Rol">
@@ -149,7 +154,7 @@ export default function UsersAdmin() {
             <tbody className="divide-y divide-slate-200">
               {rows.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-3"><div className="flex items-center gap-3"><InitialsAvatar name={u.name} /><div className="min-w-0 max-w-[10rem] sm:max-w-none"><p className="truncate font-medium text-slate-900">{u.name}{u.id === me && <span className="ml-2 text-xs font-normal text-slate-400">(tú)</span>}{u.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200">Inactivo</span>}</p><p className="truncate text-xs text-slate-500">{u.email}</p><p className="mt-0.5 text-xs text-slate-500 md:hidden">{[ROLE_LABEL[u.role?.name || "TEACHER"], u.career?.name, `${u._count?.createdProjects ?? 0} proyectos`].filter(Boolean).join(" · ")}</p></div></div></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-3"><InitialsAvatar name={u.name} /><div className="min-w-0 max-w-[10rem] sm:max-w-none"><p className="truncate font-medium text-slate-900">{u.name}{u.id === me && <span className="ml-2 text-xs font-normal text-slate-500">(tú)</span>}{u.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200">Inactivo</span>}</p><p className="truncate text-xs text-slate-500">{u.email}</p><p className="mt-0.5 text-xs text-slate-500 md:hidden">{[ROLE_LABEL[u.role?.name || "TEACHER"], u.career?.name, `${u._count?.createdProjects ?? 0} proyectos`].filter(Boolean).join(" · ")}</p></div></div></td>
                   <td className="hidden md:table-cell px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_PILL[u.role?.name || "TEACHER"]}`}>{ROLE_LABEL[u.role?.name || "TEACHER"]}</span></td>
                   <td className="hidden md:table-cell px-4 py-3 text-slate-600">{u.career?.name}</td>
                   <td className="hidden md:table-cell px-4 py-3 text-right text-slate-600">{u._count?.createdProjects ?? 0}</td>

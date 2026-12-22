@@ -709,7 +709,7 @@ const ProyectPage = () => {
                 <div className="p-0.5 rounded-md bg-slate-50 text-brand-600/70 shrink-0">
                   <Code2 className="w-3 h-3" />
                 </div>
-                <span className="text-xs font-bold text-slate-400 whitespace-normal leading-tight text-left w-full" title={skill.name}>
+                <span className="text-xs font-bold text-slate-500 whitespace-normal leading-tight text-left w-full" title={skill.name}>
                   {skill.name}
                 </span>
             </div>
@@ -740,7 +740,7 @@ const ProyectPage = () => {
         <div className="relative" style={{ minHeight: isVisible ? '3rem' : 'auto', maxHeight: isVisible ? '5.5rem' : 'auto' }}>
            {isVisible ? (
              <div className="h-full overflow-y-auto px-2 custom-scrollbar">
-               <p className="text-xs text-slate-400 leading-snug">
+               <p className="text-xs text-slate-500 leading-snug">
                  {skill.description}
                </p>
              </div>
@@ -832,13 +832,13 @@ const ProyectPage = () => {
       <p className="md:col-span-2 text-xs font-medium uppercase tracking-wider text-slate-500">Paso {formStep + 1} de {FORM_STEPS.length}: {FORM_STEPS[formStep].title}</p>
       {formStep === 0 && (<>
       <FormField control={form.control} name="name" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Nombre del Proyecto</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Nombre del Proyecto</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="description" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Problemática</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Problemática</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="summary" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Resumen</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Resumen</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
 
       </>)}
@@ -846,7 +846,7 @@ const ProyectPage = () => {
       <FormField control={form.control} name="cycle" render={({ field }) => (
         <FormItem>
           <div className="flex items-center justify-between h-8 mb-1">
-             <FormLabel className="text-slate-400">Ciclo (opcional)</FormLabel>
+             <FormLabel className="text-slate-500">Ciclo (opcional)</FormLabel>
           </div>
           <FormControl>
             <select className="w-full h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field}>
@@ -864,7 +864,7 @@ const ProyectPage = () => {
       <FormField control={form.control} name="academic_period" render={({ field }) => (
         <FormItem>
           <div className="flex items-center justify-between h-8 mb-1">
-            <FormLabel className="text-slate-400">Período</FormLabel>
+            <FormLabel className="text-slate-500">Período</FormLabel>
           </div>
           {myRole === 'ADMIN' ? (
             <FormControl>
@@ -882,10 +882,10 @@ const ProyectPage = () => {
       )} />
 
       <FormField control={form.control} name="careerId" render={({ field }) => (
-        <FormItem><FormLabel className="text-slate-400">Carrera</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); form.setValue("level", ""); setSelectedStudents([]) }}><option value="">Seleccionar carrera...</option>{formCareers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem><FormLabel className="text-slate-500">Carrera</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); form.setValue("level", ""); setSelectedStudents([]) }}><option value="">Seleccionar carrera...</option>{formCareers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="level" render={({ field }) => (
-        <FormItem><FormLabel className="text-slate-400">Nivel</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); setSelectedStudents([]) }}><option value="">Seleccionar nivel...</option>{formLevels(form.watch("careerId")).map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem><FormLabel className="text-slate-500">Nivel</FormLabel><FormControl><select className="w-full mt-1 h-9 rounded-md bg-white border border-slate-300 text-sm text-slate-900 px-3" {...field} onChange={(e) => { field.onChange(e); setSelectedStudents([]) }}><option value="">Seleccionar nivel...</option>{formLevels(form.watch("careerId")).map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}</select></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       {myRole === 'TEACHER' && cohorts.length === 0 && <p className="md:col-span-2 text-xs text-amber-600">Aún no tienes carreras ni niveles asignados: pide al administrador que te asigne para registrar proyectos.</p>}
       </>)}
@@ -914,10 +914,10 @@ const ProyectPage = () => {
         <p className="text-xs text-slate-500 mt-2 text-right">{selectedSkills.length} seleccionadas</p>
       </div>
       <FormField control={form.control} name="objectives" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Objetivos</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Objetivo 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Objetivos</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Objetivo 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       <FormField control={form.control} name="deliverables" render={({ field }) => (
-        <FormItem className="md:col-span-2"><FormLabel className="text-slate-400">Entregables (Texto)</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Entregable 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
+        <FormItem className="md:col-span-2"><FormLabel className="text-slate-500">Entregables (Texto)</FormLabel><FormControl><Textarea className="bg-white border-slate-300 mt-1 h-32" placeholder="- Entregable 1&#10;" {...field} /></FormControl><FormMessage className="text-red-600 text-xs" /></FormItem>
       )} />
       </>)}
       {/* CAMPO DE ESTADO ELIMINADO TANTO PARA EDITAR COMO PARA CREAR */}
@@ -980,7 +980,7 @@ const ProyectPage = () => {
 
             <div className="flex flex-col sm:flex-row gap-6 p-1">
               <div className="space-y-1">
-                <h5 className="text-xs font-semibold text-brand-700/80 uppercase tracking-wide">Estado</h5>
+                <h5 className="text-xs font-semibold text-brand-700/80 dark:text-brand-300 uppercase tracking-wide">Estado</h5>
                 <div className="flex flex-wrap gap-2">
                   {statusOptions.map((status) => (
                     <Badge key={status} onClick={() => setFilterStatus(status)} variant={filterStatus === status ? "default" : "outline"} className={`cursor-pointer px-3 py-1 transition-all ${filterStatus === status ? "bg-brand-700 hover:bg-brand-800 text-white border-brand-600" : "text-slate-500 border-slate-300 hover:border-brand-600 hover:text-brand-700"}`}>{capitalizeFirst(status)}</Badge>
@@ -989,7 +989,7 @@ const ProyectPage = () => {
               </div>
 
               <div className="space-y-1">
-                <h5 className="text-xs font-semibold text-brand-700/80 uppercase tracking-wide">Carrera</h5>
+                <h5 className="text-xs font-semibold text-brand-700/80 dark:text-brand-300 uppercase tracking-wide">Carrera</h5>
                 <select
                   value={filterCareer}
                   onChange={(e) => setFilterCareer(e.target.value)}
@@ -1003,7 +1003,7 @@ const ProyectPage = () => {
 
               {(
                 <div className="space-y-1">
-                  <h5 className="text-xs font-semibold text-brand-700/80 uppercase tracking-wide">Origen</h5>
+                  <h5 className="text-xs font-semibold text-brand-700/80 dark:text-brand-300 uppercase tracking-wide">Origen</h5>
                   <div className="flex flex-wrap gap-2">
                     {statusUserProjects.map((option) => (
                       <Badge key={option} onClick={() => setFilterStatusUserProjects(option)} variant={filterStatusUserProjects === option ? "default" : "outline"} className={`cursor-pointer px-3 py-1 transition-all ${filterStatusUserProjects === option ? "bg-brand-700 hover:bg-brand-800 text-white border-brand-700" : "text-slate-500 border-slate-300 hover:border-brand-600 hover:text-brand-700"}`}>{capitalizeFirst(option)}</Badge>
@@ -1084,7 +1084,7 @@ const ProyectPage = () => {
                           {mySkills.length > 3 && <span className="text-[11px] text-slate-500 self-center">+{mySkills.length - 3}</span>}
                         </div>
                         <div className="mt-auto flex items-end justify-between gap-2 border-t border-slate-100 pt-3 mt-4">
-                          <p className="text-[11px] text-slate-400">{[p.academic_period, p.cycle].filter(Boolean).join(" · ") || "—"}</p>
+                          <p className="text-[11px] text-slate-500">{[p.academic_period, p.cycle].filter(Boolean).join(" · ") || "—"}</p>
                           {renderActions(p, "flex gap-1")}
                         </div>
                       </li>
@@ -1124,7 +1124,7 @@ const ProyectPage = () => {
                                   <p className="mt-0.5 text-xs text-slate-500">{p.user?.name || "Sin responsable"} · {careerName || "Sin carrera"}</p>
                                   {p.parent && (<p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-700"><GitBranch className="w-3 h-3" /> Continuación de {p.parent.name}</p>)}
                                   <p className="mt-1.5 text-sm text-slate-500 line-clamp-2 max-w-md">{p.description}</p>
-                                  <p className="mt-1.5 text-[11px] text-slate-400">{[p.academic_period, p.cycle].filter(Boolean).join(" · ")}</p>
+                                  <p className="mt-1.5 text-[11px] text-slate-500">{[p.academic_period, p.cycle].filter(Boolean).join(" · ")}</p>
                                   {(p.students?.length ?? 0) > 0 && (<p className="mt-1 text-[11px] text-slate-500">{MODALITY_LABEL[p.modality || 'grupal']}: {p.students!.map((m) => m.student.name).join(", ")}</p>)}
                                   {/* FE-13: en móvil, estado, nivel y palabras clave van aquí (sus columnas se ocultan) */}
                                   <div className="mt-2 flex flex-wrap gap-1.5 md:hidden">
@@ -1142,7 +1142,7 @@ const ProyectPage = () => {
                                   {mySkills.slice(0, 4).map(sk => (<Badge key={sk.id} variant="secondary" className="bg-brand-50 text-brand-800 border border-brand-100 text-[11px] px-2 py-0.5 font-medium">{sk.name}</Badge>))}
                                   {mySkills.length > 4 && <span className="text-[11px] text-slate-500 self-center">+{mySkills.length - 4}</span>}
                                 </div>
-                              ) : (<span className="text-xs text-slate-400">Sin tecnologías</span>)}
+                              ) : (<span className="text-xs text-slate-500">Sin tecnologías</span>)}
                             </TableCell>
                             <TableCell className="hidden md:table-cell py-4 align-top">
                               <div className="space-y-3">

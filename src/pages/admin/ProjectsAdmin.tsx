@@ -70,7 +70,7 @@ export default function ProjectsAdmin() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative sm:col-span-2 lg:col-span-1">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar proyecto" className="pl-9" aria-label="Buscar" />
         </div>
         <select className={selectCls} value={fCont} onChange={(e) => reset(setFCont)(e.target.value)} aria-label="Continuidad">

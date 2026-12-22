@@ -9,7 +9,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="md:pl-64">
+      <div className="lg:pl-64">
         <Topbar onOpenMenu={() => setMenuOpen(true)} />
         <main className="mx-auto w-full max-w-[1400px] px-4 pb-10 pt-6 md:px-8">
           <Outlet />

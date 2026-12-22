@@ -175,8 +175,8 @@ export default function ProjectDetailPage() {
           <Section title="Datos" icon={GraduationCap}>
             <dl className="space-y-3 text-sm">
               <div><dt className="text-xs font-semibold uppercase text-slate-500">Carrera</dt><dd className="text-slate-800">{careerName}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-slate-500">Período</dt><dd className="flex items-center gap-1.5 text-slate-800"><CalendarRange className="size-4 text-slate-400" /> {p.academic_period || "—"}{p.cycle ? ` · ${p.cycle}` : ""}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-slate-500">Docente</dt><dd className="flex items-center gap-1.5 text-slate-800"><UserRound className="size-4 text-slate-400" /> {p.user?.name || "Sin responsable"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-slate-500">Período</dt><dd className="flex items-center gap-1.5 text-slate-800"><CalendarRange className="size-4 text-slate-500" /> {p.academic_period || "—"}{p.cycle ? ` · ${p.cycle}` : ""}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-slate-500">Docente</dt><dd className="flex items-center gap-1.5 text-slate-800"><UserRound className="size-4 text-slate-500" /> {p.user?.name || "Sin responsable"}</dd></div>
               {p.createdAt && <div><dt className="text-xs font-semibold uppercase text-slate-500">Registrado</dt><dd className="text-slate-800">{fmtDate(p.createdAt)}</dd></div>}
             </dl>
           </Section>

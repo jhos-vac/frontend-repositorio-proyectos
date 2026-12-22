@@ -2,13 +2,17 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-// La API usa Bearer token (no cookies): no se envían credenciales.
-const api = axios.create({ baseURL: BASE_URL });
+// Las peticiones usan Bearer token. withCredentials solo hace falta para que el
+// navegador guarde y envíe la cookie httpOnly del refresh token (FE-02), que el
+// servidor limita a /api/auth.
+const api = axios.create({ baseURL: BASE_URL, withCredentials: true });
 
-/** Guarda el par de tokens devuelto por login / refresh / change-password. */
-export const saveTokens = (accessToken: string, refreshToken?: string) => {
+// FE-02: el refresh token ya no se guarda en el navegador; se borra el de versiones anteriores.
+localStorage.removeItem('refreshToken');
+
+/** Guarda el access token devuelto por login / refresh / change-password. */
+export const saveTokens = (accessToken: string) => {
     localStorage.setItem('token', accessToken);
-    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
 };
 
 /** Limpia toda la sesión local. */
@@ -27,16 +31,14 @@ api.interceptors.request.use((config) => {
 
 // --- Renovación automática de sesión ---------------------------------------
 // El access token dura poco (30 min). Ante un 401 se intenta UNA renovación con
-// el refresh token (compartida por todas las peticiones simultáneas) y se
-// reintenta la petición original. Si falla, se cierra la sesión.
+// el refresh token de la cookie httpOnly (compartida por todas las peticiones
+// simultáneas) y se reintenta la petición original. Si falla, se cierra la sesión.
 let refreshing: Promise<string> | null = null;
 
 const doRefresh = async (): Promise<string> => {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (!refreshToken) throw new Error('sin refresh token');
-    // axios "pelado": evita pasar por este mismo interceptor
-    const res = await axios.post(`${BASE_URL}/api/auth/refresh-token`, { refreshToken });
-    saveTokens(res.data.accessToken, res.data.refreshToken);
+    // axios "pelado": evita pasar por este mismo interceptor. El token viaja en la cookie.
+    const res = await axios.post(`${BASE_URL}/api/auth/refresh-token`, null, { withCredentials: true });
+    saveTokens(res.data.accessToken);
     return res.data.accessToken as string;
 };
 

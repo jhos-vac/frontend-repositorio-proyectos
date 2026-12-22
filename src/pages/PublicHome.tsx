@@ -63,7 +63,7 @@ export default function PublicHome() {
             Conoce los proyectos que ya terminaron otros estudiantes del instituto: te pueden inspirar o servir de base para continuar uno.
           </p>
           <div className="relative mt-6 max-w-xl">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -82,7 +82,7 @@ export default function PublicHome() {
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">No se pudieron cargar los proyectos. Intenta de nuevo en unos minutos.</p>
         ) : !res?.data.length ? (
           <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-            <SearchX className="mb-3 size-8 text-slate-400" />
+            <SearchX className="mb-3 size-8 text-slate-500" />
             <p className="font-medium text-slate-800">{q ? "No hay proyectos finalizados que coincidan" : "Aún no hay proyectos finalizados"}</p>
             {q && <p className="mt-1 text-sm text-slate-500">Prueba con otras palabras.</p>}
           </div>

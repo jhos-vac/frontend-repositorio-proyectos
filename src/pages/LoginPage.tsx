@@ -58,9 +58,10 @@ const LoginPage = () => {
       const res = await api.post("/api/auth/login", { email, password })
       
       // === CAMBIO AQUÍ: Capturamos needsPasswordChange del backend ===
-      const { accessToken, refreshToken, userId, userRole, needsPasswordChange } = res.data
+      // El refresh token queda en una cookie httpOnly (FE-02): aquí solo llega el access token
+      const { accessToken, userId, userRole, needsPasswordChange } = res.data
 
-      saveTokens(accessToken, refreshToken)
+      saveTokens(accessToken)
       localStorage.setItem("id", userId)
       localStorage.setItem("role", userRole)
       localStorage.setItem("needsPasswordChange", String(needsPasswordChange)) // Guardamos la bandera

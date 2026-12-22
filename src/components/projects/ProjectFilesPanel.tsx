@@ -212,7 +212,7 @@ export function ProjectFilesPanel({ project, canEdit, isAdmin }: { project: P; c
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[12rem] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-slate-500" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por título, archivo o descripción" aria-label="Buscar archivos" className="h-9 bg-white pl-8" />
           </div>
           <select aria-label="Ordenar" className={`${selectCls} h-9 w-auto!`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
@@ -228,7 +228,7 @@ export function ProjectFilesPanel({ project, canEdit, isAdmin }: { project: P; c
         </div>
       </div>
 
-      {loading ? <Loader2 className="size-4 animate-spin text-slate-400" /> : (
+      {loading ? <Loader2 className="size-4 animate-spin text-slate-500" /> : (
         <>
           {folder !== "enlaces" && (
             shownDocs.length === 0 ? (
@@ -315,7 +315,7 @@ export function ProjectFilesPanel({ project, canEdit, isAdmin }: { project: P; c
                 {pending.map((x, i) => (
                   <li key={`${x.file.name}-${i}`} className="space-y-2 rounded-md border border-dashed border-slate-300 bg-white p-3">
                     <div className="flex items-center gap-2">
-                      <FileText className="size-4 shrink-0 text-slate-400" />
+                      <FileText className="size-4 shrink-0 text-slate-500" />
                       <p className="min-w-0 flex-1 truncate text-xs text-slate-500" title={x.file.name}>{x.file.name} · {size(x.file.size)}</p>
                       <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={`Quitar ${x.file.name}`} onClick={() => setPending((p) => p.filter((_, j) => j !== i))}><X className="size-4" /></Button>
                     </div>
