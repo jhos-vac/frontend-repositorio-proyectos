@@ -482,7 +482,7 @@ const ProyectPage = () => {
     setLoading(true)
     try {
       const objectivesArray = values.objectives.split("\n").filter(l => l.trim().length > 0)
-      let deliverablesArray = values.deliverables ? values.deliverables.split("\n").filter(l => l.trim().length > 0) : []
+      const deliverablesArray = values.deliverables ? values.deliverables.split("\n").filter(l => l.trim().length > 0) : []
 
       // BE-08: lo registra el docente con sus estudiantes; nace en progreso y sin revisión
       const res = await api.post('/api/projects', {
@@ -542,7 +542,7 @@ const ProyectPage = () => {
     setLoading(true)
     try {
       const objectivesArray = values.objectives.split("\n").filter(l => l.trim().length > 0)
-      let deliverablesArray = values.deliverables ? values.deliverables.split("\n").filter(l => l.trim().length > 0) : []
+      const deliverablesArray = values.deliverables ? values.deliverables.split("\n").filter(l => l.trim().length > 0) : []
 
       await api.patch(`/api/projects/${editingProject.id}`, {
         name: values.name,
