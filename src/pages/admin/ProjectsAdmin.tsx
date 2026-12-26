@@ -62,11 +62,11 @@ export default function ProjectsAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Gestión de proyectos</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Gestión de proyectos</h1>
         <p className="mt-1 text-sm text-slate-500">Edita y elimina cualquier proyecto, y consulta cuáles son continuaciones de proyectos anteriores.</p>
       </div>
 
-      {msg && <div role="status" className={`rounded-lg border px-4 py-2.5 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
+      {msg && <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative sm:col-span-2 lg:col-span-1">
@@ -85,7 +85,7 @@ export default function ProjectsAdmin() {
       </div>
 
       {loading ? (
-        <div className="flex h-40 items-center justify-center text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
+        <div className="flex h-40 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
       ) : rows.length === 0 ? (
         <EmptyState icon={FolderKanban} title="Sin proyectos" description="No hay proyectos con esos filtros." />
       ) : (

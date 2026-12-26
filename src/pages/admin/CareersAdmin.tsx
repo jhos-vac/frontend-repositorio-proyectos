@@ -64,16 +64,16 @@ export default function CareersAdmin() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Carreras</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Carreras</h1>
           <p className="mt-1 text-sm text-slate-500">Crea, edita y elimina las carreras del instituto.</p>
         </div>
         <Button onClick={openCreate} className="gap-1.5"><Plus className="size-4" /> Nueva carrera</Button>
       </div>
 
-      {msg && <div role="status" className={`rounded-lg border px-4 py-2.5 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
+      {msg && <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
 
       {loading ? (
-        <div className="flex h-32 items-center justify-center text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
+        <div className="flex h-32 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
       ) : careers.length === 0 ? (
         <EmptyState icon={GraduationCap} title="Aún no hay carreras" description="Crea la primera para poder asignarla a usuarios y proyectos." />
       ) : (

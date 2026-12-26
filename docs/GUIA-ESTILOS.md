@@ -75,6 +75,7 @@ Reglas para no romperlo:
 
 - Fuente: Public Sans (respaldo: Open Sans y la fuente del sistema).
 - Tamaños: 12, 14, 16, 20 y 28–30 px. El texto de 10–11 px solo para etiquetas cortas.
+- Títulos de sección (`<h1>`): `text-3xl font-semibold tracking-tight text-slate-900`. El peso del título es `font-semibold`, no `font-bold`.
 
 ## Dispositivos
 

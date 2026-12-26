@@ -59,7 +59,7 @@ export default function AssignmentsAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Docentes por nivel</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Docentes por nivel</h1>
         <p className="mt-1 text-sm text-slate-500">Cada carrera y nivel (1 a 4) tiene un docente responsable en cada período. Al crear un período nuevo se copian las asignaciones del anterior (solo docentes activos).</p>
       </div>
 
@@ -74,10 +74,10 @@ export default function AssignmentsAdmin() {
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Crea y activa un período en «Períodos académicos» para asignar docentes.</p>
       )}
 
-      {msg && <div role="status" className={`rounded-lg border px-4 py-2.5 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
+      {msg && <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
 
       {loading ? (
-        <div className="flex h-40 items-center justify-center text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
+        <div className="flex h-40 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
       ) : (
         <>
           {missing.length > 0 && (
