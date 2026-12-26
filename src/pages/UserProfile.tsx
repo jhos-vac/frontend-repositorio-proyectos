@@ -197,8 +197,8 @@ const UserProfile = () => {
         oldPassword,
         newPassword
       })
-      // El servidor revoca las sesiones anteriores y devuelve tokens nuevos
-      if (pwRes.data?.accessToken) saveTokens(pwRes.data.accessToken, pwRes.data.refreshToken)
+      // El servidor revoca las sesiones anteriores y devuelve un access nuevo (el refresh va en la cookie)
+      if (pwRes.data?.accessToken) saveTokens(pwRes.data.accessToken)
       
       setIsPasswordDialogOpen(false)
       setOldPassword("")
@@ -271,7 +271,7 @@ const UserProfile = () => {
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110 group-hover:opacity-40" 
                         onError={(e) => { e.currentTarget.src = avatarPlaceholder }}
                       />
-                      <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <Camera className="w-8 h-8 text-white mb-1" />
                         <span className="text-[10px] text-white font-bold uppercase tracking-tighter">Cambiar foto</span>
                       </div>

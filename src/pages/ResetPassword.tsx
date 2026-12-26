@@ -100,7 +100,7 @@ export default function ResetPassword() {
               </div>
               <div className="space-y-2">
                 <h3 className="text-green-600 text-xl font-bold">Contraseña Restablecida</h3>
-                <p className="text-slate-400">Tu contraseña ha sido actualizada correctamente.</p>
+                <p className="text-slate-500">Tu contraseña ha sido actualizada correctamente.</p>
               </div>
               <Button asChild className="w-full bg-green-600 hover:bg-green-700 h-12 text-lg font-bold shadow-lg shadow-green-900/20">
                 <Link to="/login">

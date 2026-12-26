@@ -175,7 +175,7 @@ export default function StudentsAdmin() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Estudiantes</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Estudiantes</h1>
           <p className="mt-1 text-sm text-slate-500">
             Los estudiantes no tienen cuenta: regístralos aquí para asignarlos a los proyectos.{!isAdmin && " Solo ves los de tus carreras y niveles asignados."}
           </p>
@@ -191,11 +191,11 @@ export default function StudentsAdmin() {
           Aún no tienes carreras ni niveles asignados. Pide al administrador que te asigne en «Docentes por nivel».
         </div>
       )}
-      {msg && <div role="status" className={`rounded-lg border px-4 py-2.5 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
+      {msg && <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{msg.text}</div>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nombre, cédula o correo" className="pl-9" aria-label="Buscar" />
         </div>
         <select className={selectCls} value={fCareer} onChange={(e) => { setFCareer(e.target.value); setPage(1) }} aria-label="Carrera">
@@ -208,24 +208,24 @@ export default function StudentsAdmin() {
       </div>
 
       {loading ? (
-        <div className="flex h-40 items-center justify-center text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
+        <div className="flex h-40 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500"><Loader2 className="mr-2 size-5 animate-spin" /> Cargando…</div>
       ) : rows.length === 0 ? (
         <EmptyState icon={GraduationCap} title="Sin estudiantes" description="Regístralos uno por uno o sube el reporte del SGA." />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500">
-              <tr><th className="px-4 py-3">Estudiante</th><th className="px-4 py-3">Carrera</th><th className="px-4 py-3">Nivel</th><th className="px-4 py-3">Grupo</th><th className="px-4 py-3">Período</th><th className="px-4 py-3 text-right">Proyectos</th><th className="px-4 py-3 text-right">Acciones</th></tr>
+              <tr><th className="px-4 py-3">Estudiante</th><th className="hidden md:table-cell px-4 py-3">Carrera</th><th className="hidden md:table-cell px-4 py-3">Nivel</th><th className="hidden md:table-cell px-4 py-3">Grupo</th><th className="hidden md:table-cell px-4 py-3">Período</th><th className="hidden md:table-cell px-4 py-3 text-right">Proyectos</th><th className="px-4 py-3 text-right">Acciones</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {rows.map((s) => (
                 <tr key={s.id}>
-                  <td className="px-4 py-3"><div className="flex items-center gap-3"><InitialsAvatar name={s.name} /><div className="min-w-0"><p className="truncate font-medium text-slate-900">{s.name}</p><p className="truncate text-xs text-slate-500">{[s.cedula, s.email].filter(Boolean).join(" · ")}</p></div></div></td>
-                  <td className="px-4 py-3 text-slate-600">{s.career?.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{levelLabel(s.level)}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.group || "—"}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.academicPeriod || "—"}</td>
-                  <td className="px-4 py-3 text-right text-slate-600">{s._count?.projects ?? 0}</td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-3"><InitialsAvatar name={s.name} /><div className="min-w-0 max-w-[10rem] sm:max-w-none"><p className="truncate font-medium text-slate-900">{s.name}</p><p className="truncate text-xs text-slate-500">{[s.cedula, s.email].filter(Boolean).join(" · ")}</p><p className="mt-0.5 text-xs text-slate-500 md:hidden">{[s.career?.name, levelLabel(s.level), s.group && `Grupo ${s.group}`, `${s._count?.projects ?? 0} proyecto${(s._count?.projects ?? 0) === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}</p></div></div></td>
+                  <td className="hidden md:table-cell px-4 py-3 text-slate-600">{s.career?.name}</td>
+                  <td className="hidden md:table-cell px-4 py-3 text-slate-600">{levelLabel(s.level)}</td>
+                  <td className="hidden md:table-cell px-4 py-3 text-slate-600">{s.group || "—"}</td>
+                  <td className="hidden md:table-cell px-4 py-3 text-slate-600">{s.academicPeriod || "—"}</td>
+                  <td className="hidden md:table-cell px-4 py-3 text-right text-slate-600">{s._count?.projects ?? 0}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" aria-label={`Editar ${s.name}`} onClick={() => openEdit(s)}><Pencil className="size-4" /></Button>
