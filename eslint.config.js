@@ -19,5 +19,12 @@ export default tseslint.config([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    // Mismo criterio que el backend (BE-16)
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
+      // Solo afecta a la recarga en caliente durante el desarrollo
+      'react-refresh/only-export-components': 'warn',
+    },
   },
 ])

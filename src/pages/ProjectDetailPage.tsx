@@ -109,7 +109,7 @@ export default function ProjectDetailPage() {
 
       <header className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 space-y-2">
-          <h1 className="break-words text-3xl font-bold tracking-tight text-slate-900">{p.name}</h1>
+          <h1 className="break-words text-3xl font-semibold tracking-tight text-slate-900">{p.name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <StatusBadge status={p.status} />
             {p.level ? <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{levelLabel(p.level)}</span> : null}

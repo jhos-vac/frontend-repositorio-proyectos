@@ -27,9 +27,9 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: http://localhost:8000
+      # FE-22: el lint bloquea; un PR con errores no pasa el CI
       - name: Lint
         run: npm run lint
-        continue-on-error: true
 
   # 2) Despliegue: solo al hacer push a main. Corre en los servidores de GitHub y entra
   #    al VPS por SSH. El entorno "production" guarda los secretos y puede exigir aprobacion.
